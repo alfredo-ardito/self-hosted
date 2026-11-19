@@ -30,3 +30,9 @@ tests/fixtures/summary.json
 tests/fixtures/private/
 tests/fixtures/private-summary.json
 __pycache__/
+
+# Local runtime data and screenshots
+/persist/
+/persist.bak/
+/addons*.png
+/profile.png

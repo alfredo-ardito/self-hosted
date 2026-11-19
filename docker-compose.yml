@@ -1,0 +1,21 @@
+services:
+  webtor:
+    image: ghcr.io/webtor-io/self-hosted:latest
+    container_name: webtor
+    restart: always
+    ports:
+      - "8182:8080"
+    environment:
+      DOMAIN: ${DOMAIN:-http://localhost:8182}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    volumes:
+      # Torrent download cache
+      - ./persist/data:/data
+      # Embedded PostgreSQL (accounts, library, settings)
+      - ./persist/pgdata:/pgdata
+      # Embedded S3 store (.torrent files, Vault, subtitles). Needs a
+      # filesystem with xattr support (ext4/xfs/btrfs are fine on Linux).
+      - ./persist/storage:/storage
+      # Generated secrets (API key, session secret, S3 creds, private
+      # trackers key) so they survive container re-creation / image upgrades
+      - ./persist/secrets:/etc/webtor/secrets
