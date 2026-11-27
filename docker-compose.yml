@@ -1,6 +1,8 @@
+name: webtor
+
 services:
   webtor:
-    image: ghcr.io/webtor-io/self-hosted:latest
+    image: webtor-self-hosted:custom
     container_name: webtor
     restart: always
     ports:
@@ -8,6 +10,10 @@ services:
     environment:
       DOMAIN: ${DOMAIN:-http://localhost:8182}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Metadata/poster providers (without a key, torrents get no artwork)
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+      OMDB_API_KEY: ${OMDB_API_KEY:-}
+      STREMIO_ADDON_ALLOW_PRIVATE_NETWORK: "true"
     volumes:
       # Torrent download cache
       - ./persist/data:/data
@@ -19,3 +25,10 @@ services:
       # Generated secrets (API key, session secret, S3 creds, private
       # trackers key) so they survive container re-creation / image upgrades
       - ./persist/secrets:/etc/webtor/secrets
+
+  yts-addon:
+    build: ../yts-addon
+    container_name: yts-addon
+    restart: always
+    ports:
+      - "7000:7000"

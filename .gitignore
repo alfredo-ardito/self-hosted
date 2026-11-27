@@ -36,3 +36,5 @@ __pycache__/
 /persist.bak/
 /addons*.png
 /profile.png
+/screen*.png
+/claude_session
