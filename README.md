@@ -362,47 +362,21 @@ looked up once does not spend the key's quota again.
 
 ## Configuring AI features
 
-The features below are off by default. Each needs its own switch and an API
-key for one of the two AI backends this image supports; setting a key alone
-enables nothing. Calls are billed to that key, which is why each feature has
-its own switch and recommendations have their own quota.
+The feature below is off by default. It needs its own switch and an API key
+for one of the two AI backends this image supports; setting a key alone
+enables nothing. Calls are billed to that key.
 
 - **ANTHROPIC_API_KEY** - API key for the backend of the same name (default: unset)
 - **OPENAI_API_KEY** - API key for the backend of the same name (default: unset)
 - **OPENAI_BASE_URL** - API endpoint used with `OPENAI_API_KEY` (default: that
   backend's public endpoint)
 
-One key serves all three features. With both set, `ANTHROPIC_API_KEY` is used
+With both keys set, `ANTHROPIC_API_KEY` is used
 and `OPENAI_API_KEY` is ignored; a failing call never switches to the other
-key. With neither set, every feature below is off whatever its switch says.
+key. With neither set, the feature below is off whatever its switch says.
 Each `*_MODEL` variable defaults to a model of the backend the key selects.
 Model ids are not interchangeable between backends, so when you switch keys,
 also clear any model id you set yourself.
-
-AI enrichment is a fallback for the providers above: when TMDB, OMDB and
-KinoPoisk all fail to recognise a release name, the model is asked to
-normalise it into title/year candidates, which are then searched again through
-those same providers. It never supplies metadata itself.
-
-- **AI_ENRICH_ENABLED** - enable that fallback (default: false)
-- **AI_ENRICH_MODEL** - model id (default: the selected backend's default)
-- **AI_ENRICH_TIMEOUT_SECONDS** - timeout for one call (default: 30)
-- **AI_ENRICH_MAX_CANDIDATES** - how many candidates to ask for (default: 3)
-
-AI recommendations is the "describe what you want to watch" box on Discover.
-With it off, or with no key, the section is not rendered at all.
-
-- **AI_RECOMMENDATIONS_ENABLED** - enable the Discover section (default: false)
-- **AI_RECOMMENDATIONS_MODEL** - model id, used for both tiers unless overridden
-  (default: the selected backend's default)
-- **AI_RECOMMENDATIONS_FREE_DAILY_QUOTA** - requests per day for a free account
-  (default: 100 in this image; upstream web-ui defaults to 1). Without a claims
-  provider every account is free-tier, so this is the quota everyone gets here;
-  the default matches the paid cap and only serves as a backstop against a
-  runaway client loop burning your API bill
-- **AI_RECOMMENDATIONS_PAID_DAILY_QUOTA** - requests per day for a paid account
-  (default: 100). No account is paid without a claims provider, so this has no
-  effect in this image
 
 AI subtitles is the "Translate to <your language>" track in the player's
 subtitle picker. It translates the film's subtitle tracks -- embedded,
@@ -431,7 +405,6 @@ which half is missing.
 
 ## Disable UI Features
 
-- **DISABLE_WEBDAV** - disables WebDAV interface (default: false)
 - **DISABLE_EMBED** - disables embeds support (default: false)
 
 ## Other Custom Variables
