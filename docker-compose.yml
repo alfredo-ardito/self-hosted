@@ -14,6 +14,8 @@ services:
       TMDB_API_KEY: ${TMDB_API_KEY:-}
       OMDB_API_KEY: ${OMDB_API_KEY:-}
       STREMIO_ADDON_ALLOW_PRIVATE_NETWORK: "true"
+      # Single-user instance: no Vault (donations/pledges), saves a service and a database
+      USE_VAULT: "false"
     volumes:
       # Torrent download cache
       - ./persist/data:/data
