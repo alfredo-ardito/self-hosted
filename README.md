@@ -14,7 +14,6 @@ This is the self-hosted version of [webtor.io](https://webtor.io), implemented a
 - **Subtitles from OpenSubtitles:** Matching subtitle tracks are found and offered in the player automatically (needs a free OpenSubtitles API key, see "Configuring OpenSubtitles").
 - **AI subtitles:** Translate subtitle tracks -- embedded, uploaded or found on OpenSubtitles -- into your language on the fly, right in the player (needs an AI API key, see "Configuring AI features").
 - **Stremio integration** Just install the addon using the link from profile and start watching your library on TV with Stremio.
-- **Developer-friendly** With the [SDK](https://github.com/webtor-io/embed-sdk-js) you can provide your users with the ability to watch torrent-videos online on your website. Embeds are served by your own instance: point the SDK's `baseUrl` at it (webtor.io does not serve embeds).
 
 ## Quick Setup
 
@@ -64,26 +63,6 @@ is redirected to `/login` instead of getting read access. Set
 pages stay reachable without logging in, and only actions that were already
 password-gated (e.g. changing settings) still prompt for one.
 
-Embedding is handled separately, because a third-party `<iframe>` has no
-session with your instance — redirecting it to a login form would only render
-a broken player. Which sites may embed is decided by the embed domain list on
-your profile page: add a domain there and the player works on it. A site that
-is not on the list shows a short "not authorized" message inside the player
-instead. Your own domain, `localhost` and `127.0.0.1` are always on the list.
-To let any site embed from your instance, set `EMBED_ONLY_AUTHORIZED=false`.
-
-Embedding on another site — and `localhost` and `127.0.0.1` count as
-different sites — needs the instance served over https with
-`DOMAIN=https://…` (see [Setting a Custom Domain](#setting-a-custom-domain)).
-Over plain http the browser keeps no session in a cross-site frame, so the
-player there cannot start.
-
-The domain list keeps honest sites in order; it is not access control. The domain is
-the one the embedding page reports about itself, so a page that wants to can
-claim a listed domain (or `localhost`). Turn embedding off entirely with
-`USE_EMBED=false`: the player's Embed button and the domain list disappear,
-and frames already placed on other sites show a short "not available" message.
-
 ## API Access
 
 The REST API (`rest-api`) is not exposed publicly — nginx no longer proxies
@@ -111,7 +90,6 @@ If you plan to access your instance from a different host or domain, set the `DO
   ```bash
   docker run -e DOMAIN=http://192.168.1.10:8080 -d -p 8080:8080 -v data:/data -v pgdata:/pgdata -v storage:/storage --name webtor --restart=always ghcr.io/webtor-io/self-hosted:latest
   ```
-  Embedding the player on *other* sites needs https: browsers keep no session in a cross-site frame over plain http.
 - **Behind an HTTPS reverse proxy**: set `DOMAIN=https://example.com` and always open the instance at that https address.
   ```bash
   docker run -e DOMAIN=https://example.com -d -p 8080:8080 -v data:/data -v pgdata:/pgdata -v storage:/storage --name webtor --restart=always ghcr.io/webtor-io/self-hosted:latest
@@ -405,7 +383,6 @@ which half is missing.
 
 ## Disable UI Features
 
-- **DISABLE_EMBED** - disables embeds support (default: false)
 
 ## Other Custom Variables
 
