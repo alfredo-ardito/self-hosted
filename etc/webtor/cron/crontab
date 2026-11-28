@@ -4,12 +4,6 @@
 # themselves when USE_VAULT=false; nothing skips on SMTP_HOST (see
 # run-cron-job for why that guard was removed).
 
-# Subscriptions carry their own next_check_at; this is the resolution of the
-# poller, not how often any one subscription is checked. Not gated on
-# SMTP_HOST: its findings land in the in-app notification feed regardless of
-# whether mail delivery is configured, so it keeps running hourly even on a
-# mail-less instance.
-17 * * * * /etc/s6-overlay/scripts/run-cron-job subscription-poll subscription poll
 0 0 * * * /etc/s6-overlay/scripts/run-cron-job cache-index-cleanup cache-index cleanup
 0 */6 * * * /etc/s6-overlay/scripts/run-cron-job enrich-popular enrich popular
 
