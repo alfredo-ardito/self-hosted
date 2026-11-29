@@ -138,7 +138,7 @@ different:
 - **`/pgdata`** — the embedded PostgreSQL database (accounts, your library,
   settings). Not disposable — there is nothing to re-fetch it from.
 - **`/storage`** — the embedded S3 store. Part of it is a cache (posters,
-  thumbnails) as disposable as `/data`; part of it is user-uploaded subtitles,
+  thumbnails) as disposable as `/data`; part of it is
   the `.torrent` files added to the instance (the `torrent-store` bucket) and
   content saved to Vault, none of them disposable — nobody else has your
   copy, and Vault exists specifically so that content outlives the torrent's
@@ -174,7 +174,7 @@ point your volume at the new path instead.
 
 By default Webtor runs an embedded S3-compatible store (versitygw over a local
 directory, see [Storage Layout](#storage-layout) above for the volume
-requirements) for the poster cache, user-uploaded subtitles, thumbnails and
+requirements) for the poster cache, thumbnails and
 the `.torrent` files torrent-store keeps.
 Credentials are generated on first boot and persisted, so they survive
 container restarts. They live on the container's own filesystem, not in a
@@ -191,7 +191,6 @@ variables:
 - **AWS_NO_SSL** - disable TLS for the S3 endpoint (default: true)
 - **AWS_ACCESS_KEY_ID** / **AWS_SECRET_ACCESS_KEY** - S3 credentials (auto-generated for the built-in store; set both to use your own or to point at an external S3)
 - **AWS_POSTER_CACHE_BUCKET** - bucket for the poster cache (default: posters)
-- **AWS_USER_SUBTITLE_BUCKET** - bucket for user-uploaded subtitles (default: subtitles)
 - **AWS_THUMBNAIL_BUCKET** - bucket for thumbnails (default: thumbnails)
 - **TORRENT_STORE_AWS_BUCKET** - bucket torrent-store keeps `.torrent` files in (default: torrent-store)
 
