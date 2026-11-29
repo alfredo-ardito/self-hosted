@@ -26,7 +26,7 @@ url="nats://$NATS_SERVICE_HOST:$NATS_SERVICE_PORT"
 # other to create the same object.
 fail() {
   log "FATAL: $1"
-  log "vault and web-ui bind to durable consumers that must exist before they start."
+  log "web-ui binds to durable consumers that must exist before it starts."
   log "web-ui will not start against a half-provisioned broker."
   exit 1
 }
@@ -37,16 +37,14 @@ consumer_exists() {
 
 ready() {
   /app/nats -s "$url" stream info common >/dev/null 2>&1 \
-    && consumer_exists web-ui-resource-vaulted \
     && consumer_exists web-ui-resource-banned \
-    && consumer_exists web-ui-user-updated \
-    && consumer_exists vault-resource-banned
+    && consumer_exists web-ui-user-updated
 }
 
 i=0
 while [ "$i" -lt 60 ]; do
   if ready; then
-    log "stream 'common' and four consumers are ready"
+    log "stream 'common' and two consumers are ready"
     exit 0
   fi
   i=$((i + 1))

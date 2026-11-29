@@ -39,40 +39,8 @@ log() {
   echo "[cron:${name}] $1"
 }
 
-# Both vault jobs are pointless when the vault service itself is idled.
-case "$name" in
-  vault-reap | vault-gc-unused)
-    if [ "${USE_VAULT:-true}" = "false" ]; then
-      log "USE_VAULT=false -- skipping"
-      exit 0
-    fi
-    ;;
-esac
-
-# vault-gc-unused invokes the vault binary's own "gc" subcommand, not
-# web-ui's; the crontab entry passes it as "vault gc" to mirror the
-# production CronJob name, so drop the leading "vault" token before handing
-# the rest to the vault binary.
-if [ "$name" = "vault-gc-unused" ]; then
-  bin_dir=/app/vault
-  bin=./vault
-  shift
-  # Mirror s6-rc.d/vault/run's env remapping: common.env's generic PG_DATABASE
-  # is web-ui's ("app"), so gc would otherwise run its "no resource_file
-  # references this file" sweep against web-ui's database instead of vault's,
-  # applying vault's migrations there and finding nothing to collect. gc also
-  # needs S3 credentials -- unlike reap, which only calls vault's unauthenticated
-  # internal HTTP API and touches no bucket -- so source the secret common.env
-  # deliberately excludes from the top-of-file sourcing above.
-  set -a
-  [ -f /etc/webtor/secrets/s3.env ] && . /etc/webtor/secrets/s3.env
-  PG_DATABASE=$VAULT_PG_DATABASE
-  AWS_BUCKET=$VAULT_AWS_BUCKET
-  set +a
-else
-  bin_dir=/app/web-ui
-  bin=./web-ui
-fi
+bin_dir=/app/web-ui
+bin=./web-ui
 
 log "starting: $*"
 cd "$bin_dir" || exit 1

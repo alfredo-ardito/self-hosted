@@ -22,7 +22,6 @@ FROM ghcr.io/webtor-io/torrent-http-proxy:master@sha256:8f2b2e1e2a78a233c6bb612b
 FROM ghcr.io/webtor-io/rest-api:main@sha256:ab59f0ffb6566d1cde62e3c8f42c6b16b82135f717ee1b16aba97e71ec392803 AS rest-api
 FROM ghcr.io/webtor-io/web-ui:main@sha256:08f0a64f1e1479c07d1cb1882f1f9f6dffddafd17c9f16ce6af7c9a1eeeb9a40 AS web-ui
 FROM ghcr.io/webtor-io/nginx-vod:main@sha256:8a86365563d6f0312d9d542a56997375681b6ed808f3f2b0bc02fc280e422033 AS nginx-vod
-FROM ghcr.io/webtor-io/vault:main@sha256:b86b47d491ae2353db9904628da1a3199f078857b3eee8f8f20bfee0798ce3f7 AS vault
 
 # Not a webtor component: the S3 gateway backing /storage. Apache 2.0, one
 # static binary, and its posix backend keeps objects as ordinary files so a
@@ -91,14 +90,6 @@ COPY --from=web-ui /app/pub ./web-ui/pub
 COPY --from=web-ui /app/migrations ./web-ui/migrations
 COPY --from=web-ui /app/assets/dist ./web-ui/assets/dist
 COPY --from=nginx-vod /usr/local/nginx /usr/local/nginx
-
-# Vault gets its own working directory, not /app, because common-services
-# discovers migrations at the CWD-relative path "migrations". Since web-ui
-# moved into ./web-ui above, /app/migrations does not exist for anyone --
-# started from /app, vault would silently discover zero migrations, create
-# an empty gopg_migrations table, and never create its own schema.
-COPY --from=vault /server ./vault/vault
-COPY --from=vault /migrations ./vault/migrations
 
 COPY etc/webtor /etc/webtor
 COPY etc/nginx/conf /usr/local/nginx/conf

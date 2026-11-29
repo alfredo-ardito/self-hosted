@@ -73,9 +73,9 @@ fail() {
   --replicas=1 \
   --defaults >/dev/null 2>&1 || fail "could not create the 'common' stream"
 
-# Only resource.vaulted carries traffic in this image: user.updated is
-# published by the webhook service and resource.banned by the abuse pipeline,
-# neither of which ships here. All four must exist anyway -- each subscriber
+# No traffic flows on these in this image: user.updated is published by the
+# webhook service and resource.banned by the abuse pipeline, neither of which
+# ships here. Both must exist anyway -- each subscriber
 # binds to its own by name and errors if it is missing.
 add_consumer() {
   name=$1
@@ -91,9 +91,7 @@ add_consumer() {
     --defaults >/dev/null 2>&1 || fail "could not create the '$name' consumer"
 }
 
-add_consumer web-ui-resource-vaulted resource.vaulted
 add_consumer web-ui-resource-banned  resource.banned
 add_consumer web-ui-user-updated     user.updated
-add_consumer vault-resource-banned   resource.banned
 
-log "stream 'common' and four consumers are ready"
+log "stream 'common' and two consumers are ready"
