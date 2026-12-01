@@ -18,7 +18,11 @@ trap 'docker compose up -d >/dev/null' EXIT
 docker compose stop
 
 umask 077
-if ! tar czf "$out" -C "$root/persist" . ; then
+# Read through Docker as root: the database folder belongs to the postgres
+# user (uid 70, mode 700) and a normal user cannot read it.
+image="$(docker compose images webtor -q 2>/dev/null | head -1)"
+image="${image:-webtor-self-hosted:custom}"
+if ! docker run --rm --entrypoint tar -v "$root/persist:/p:ro" "$image" czf - -C /p . > "$out"; then
   rm -f "$out"; echo "backup failed" >&2; exit 1
 fi
 gzip -t "$out"
