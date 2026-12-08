@@ -14,6 +14,12 @@ services:
       TMDB_API_KEY: ${TMDB_API_KEY:-}
       OMDB_API_KEY: ${OMDB_API_KEY:-}
       STREMIO_ADDON_ALLOW_PRIVATE_NETWORK: "true"
+      # Autocleaner thresholds. The defaults (start below 25% free, clean up to
+      # 35%) are always met on this disk (~23% free), so the cleaner ran every
+      # 5 minutes and deleted the live transcoder and torrent data: ffmpeg died,
+      # the film buffered and rewound. Start below 10% free, clean up to 15%.
+      CLEANER_KEEP_FREE: "10%"
+      CLEANER_FREE: "15%"
     volumes:
       # Torrent download cache
       - ./persist/data:/data
